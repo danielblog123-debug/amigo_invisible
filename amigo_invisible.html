@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amigo Invisible 🎄</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap');
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to bottom, #ffcccc, #ccffcc);
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    overflow-y: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    position: relative;
+}
+
+.container {
+    width: 90%;
+    max-width: 450px;
+    background: rgba(255,255,255,0.95);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    text-align: center;
+    position: relative;
+    z-index: 1;
+}
+
+h1 { 
+    font-family: 'Mountains of Christmas', cursive;
+    color:#b30000; 
+    font-size:2.8em; 
+    margin-bottom:20px;
+    text-shadow:2px 2px #fff;
+}
+h2 { color:#006600; font-size:1.5em; margin-bottom:15px; }
+
+button{
+    background-color:#009900;
+    color:white;
+    border:none;
+    padding:10px 20px;
+    font-size:16px;
+    border-radius:12px;
+    cursor:pointer;
+    box-shadow:2px 2px 6px #666;
+    transition:all 0.3s;
+}
+button:hover{background-color:#00cc00; transform:scale(1.05);}
+
+input#nombreInput{
+    padding:8px;
+    font-size:14px;
+    width:60%;
+    margin:5px 5px 10px 0;
+    border-radius:6px;
+    border:1px solid #ccc;
+}
+
+#listaNombres{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin:10px 0;
+}
+
+.nombreCajita{
+    background: linear-gradient(135deg, #ff9999, #ffcc66);
+    color:white;
+    padding:8px 14px;
+    margin:5px;
+    border-radius:15px;
+    font-size:16px;
+    font-weight:bold;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    opacity:0;
+    transform:scale(0.5);
+    animation: aparecerCajita 0.4s forwards;
+    position: relative;
+}
+
+.nombreCajita span{
+    position: absolute;
+    top:-6px;
+    right:-6px;
+    background:red;
+    border-radius:50%;
+    width:18px;
+    height:18px;
+    font-size:14px;
+    cursor:pointer;
+    line-height:18px;
+}
+
+@keyframes aparecerCajita{
+    to {opacity:1; transform:scale(1);}
+}
+
+select#selectNombre{
+    font-size:16px;
+    padding:8px;
+    width:70%;
+    margin:5px 0 15px 0;
+    border-radius:6px;
+    border:1px solid #ccc;
+}
+
+#amigoNombre{
+    font-size:28px;
+    color:#b30000;
+    font-weight:bold;
+    margin-bottom:20px;
+    display:none;
+    text-align:center;
+}
+
+#gift{
+    font-size:80px;
+    display:inline-block;
+    position:relative;
+    margin:10px 0;
+    top:-200px;
+    transform:rotate(0deg);
+}
+
+.menu,.admin,.participante,.resultado{
+    display:none;
+    animation:fadeIn 0.5s;
+}
+
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+
+/* Botones admin horizontales */
+.botonesAdmin {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin: 10px 0 15px 0;
+}
+
+/* Nieve */
+.snowflake{
+    position: fixed;
+    top: -10px;
+    color: #fff;
+    font-size: 1em;
+    user-select: none;
+    pointer-events: none;
+    z-index: 0;
+    animation: fall linear infinite;
+}
+@keyframes fall{
+    0% {transform: translateY(0);}
+    100% {transform: translateY(100vh);}
+}
+
+/* Participante botones espaciados */
+.participante button {
+    display: block;
+    margin: 10px auto;
+}
+
+/* Resultado botón centrado */
+.resultado button {
+    display: block;
+    margin: 0 auto;
+}
+</style>
+</head>
+<body>
+
+<audio id="campanas" src="https://www.soundjay.com/misc/sounds/christmas-bells-1.mp3"></audio>
+<audio id="bombos" src="https://www.soundjay.com/misc/sounds/drum-roll-1.mp3"></audio>
+
+<!-- PANTALLA INICIAL -->
+<div class="container menu">
+    <h1>🎄 Amigo Invisible 🎁</h1>
+    <div style="margin-bottom:15px;">
+        <button onclick="entrarAdmin()">Entrar como Administrador</button>
+    </div>
+    <div>
+        <button onclick="entrarParticipante()">Entrar como Participante</button>
+    </div>
+</div>
+
+<!-- ADMIN -->
+<div class="container admin">
+    <h2>Administrar Sorteo</h2>
+    <div style="margin-bottom:10px;">
+        <input type="text" id="nombreInput" placeholder="Agregar nombre">
+        <button onclick="agregarNombre()">Agregar</button>
+    </div>
+    <div class="botonesAdmin">
+        <button onclick="limpiarParticipantes()">Limpiar Todos</button>
+        <button onclick="generarSorteo()">Generar Sorteo Automático</button>
+    </div>
+    <div id="listaNombres"></div>
+    <button onclick="volverMenu()">Volver al Menú</button>
+</div>
+
+<!-- PARTICIPANTE -->
+<div class="container participante">
+    <h2>Participante</h2>
+    <select id="selectNombre"><option value="">Selecciona tu nombre</option></select>
+    <button onclick="verAmigo()">Ver mi Amigo Invisible</button>
+    <button onclick="volverMenu()">Volver al Menú</button>
+</div>
+
+<!-- RESULTADO -->
+<div class="container resultado">
+    <h2>¡Tu amigo invisible es!</h2>
+    <div id="gift">🎁</div>
+    <p id="amigoNombre"></p>
+    <button onclick="volverMenu()">Volver al Menú</button>
+</div>
+
+<script>
+let menu=document.querySelector('.menu');
+let adminDiv=document.querySelector('.admin');
+let participanteDiv=document.querySelector('.participante');
+let resultadoDiv=document.querySelector('.resultado');
+let nombres=[];
+let sorteo={};
+let nombresUsados={};
+menu.style.display='block';
+
+// Nieve
+function crearNieve(){
+    for(let i=0;i<40;i++){
+        let snow=document.createElement('div');
+        snow.classList.add('snowflake');
+        snow.style.left=Math.random()*100+'vw';
+        snow.style.fontSize=(10+Math.random()*20)+'px';
+        snow.style.animationDuration=(5+Math.random()*5)+'s';
+        snow.textContent='❄';
+        document.body.appendChild(snow);
+    }
+}
+crearNieve();
+
+// Funciones pantalla
+function entrarAdmin(){ menu.style.display='none'; adminDiv.style.display='block'; actualizarSelect();}
+function entrarParticipante(){ menu.style.display='none'; participanteDiv.style.display='block'; actualizarSelect();}
+function volverMenu(){
+    adminDiv.style.display='none';
+    participanteDiv.style.display='none';
+    resultadoDiv.style.display='none';
+    document.getElementById('amigoNombre').style.display='none';
+    document.getElementById('gift').style.top='-200px';
+    document.getElementById('gift').style.transform='rotate(0deg)';
+    menu.style.display='block';
+}
+
+// ADMIN
+function agregarNombre(){
+    let nombre=document.getElementById('nombreInput').value.trim();
+    if(nombre && !nombres.includes(nombre)){
+        nombres.push(nombre);
+        crearCajita(nombre);
+        document.getElementById('nombreInput').value='';
+        actualizarSelect();
+    }
+}
+function crearCajita(nombre){
+    let div=document.createElement('div');
+    div.textContent=nombre;
+    div.classList.add('nombreCajita');
+    let span=document.createElement('span');
+    span.textContent='×';
+    span.onclick=()=>eliminarNombre(nombre, div);
+    div.appendChild(span);
+    document.getElementById('listaNombres').appendChild(div);
+}
+function eliminarNombre(nombre, div){
+    nombres=nombres.filter(n=>n!==nombre);
+    delete sorteo[nombre];
+    delete nombresUsados[nombre];
+    div.remove();
+    actualizarSelect();
+}
+function actualizarSelect(){
+    let sel=document.getElementById('selectNombre');
+    sel.innerHTML='<option value="">Selecciona tu nombre</option>';
+    nombres.forEach(n=>{
+        if(!nombresUsados[n]) sel.innerHTML+=`<option value="${n}">${n}</option>`;
+    });
+}
+function limpiarParticipantes(){
+    nombres=[];
+    sorteo={};
+    nombresUsados={};
+    document.getElementById('listaNombres').innerHTML='';
+    actualizarSelect();
+}
+function generarSorteo(){
+    if(nombres.length<2){ 
+        alert('Error: Necesitas al menos 2 participantes para generar el sorteo.'); 
+        return; 
+    }
+    let shuffled=nombres.slice();
+    do { 
+        shuffled.sort(()=>Math.random()-0.5); 
+    } while(shuffled.some((v,i)=>v===nombres[i]));
+    sorteo={};
+    for(let i=0;i<nombres.length;i++){ sorteo[nombres[i]]=shuffled[i]; }
+    nombresUsados={};
+    alert('Sorteo generado ✅ ¡Cada participante verá su amigo invisible!');
+    actualizarSelect();
+}
+
+// PARTICIPANTE
+function verAmigo(){
+    let nombre=document.getElementById('selectNombre').value;
+    if(!nombre){ alert('Selecciona un nombre'); return; }
+    if(nombresUsados[nombre]){ alert('Este nombre ya vio su amigo invisible'); return; }
+    participanteDiv.style.display='none';
+    resultadoDiv.style.display='block';
+    let amigo=sorteo[nombre];
+    nombresUsados[nombre]=true;
+    actualizarSelect();
+    animarRegalo(() => {
+        setTimeout(()=>{ // RETRASO DE 2 SEGUNDOS
+            document.getElementById('amigoNombre').textContent=amigo;
+            document.getElementById('amigoNombre').style.display='block';
+        },2000);
+    });
+}
+
+// ANIMACIÓN REGALO CON REBOTE
+function animarRegalo(callback){
+    let gift=document.getElementById('gift');
+    gift.style.top='-200px';
+    gift.style.transform='rotate(-360deg)';
+    document.getElementById('campanas').play();
+    document.getElementById('bombos').play();
+    let pos=-200;
+    let velocity=5;
+    let interval=setInterval(()=>{
+        pos+=velocity;
+        if(pos>=0){ // rebote
+            pos=0;
+            clearInterval(interval);
+            gift.style.top='0px';
+            gift.style.transform='rotate(0deg)';
+            if(callback) callback();
+        } else {
+            gift.style.top=pos+'px';
+            gift.style.transform=`rotate(${(-360+pos*2)}deg)`;
+        }
+    },20);
+}
+</script>
+</body>
+</html>
+
